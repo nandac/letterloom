@@ -12,13 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Added the optional `from-phone`, `from-fax`, `from-email` and `from-web` parameters. They show the sender's phone number, fax number, email address and website below the sender's address, each preceded by a label. A string email links to `mailto:` and a string website links to its URL.
-- Added the `from-phone-label`, `from-fax-label`, `from-email-label` and `from-web-label` parameters to change those labels. They default to `"Tel:"`, `"Fax:"`, `"Email:"` and `"Web:"` and accept a string, any content (including an image) or a symbol such as a Typst `emoji`. Set a label to `none` to show its value without a label.
+- Added the optional `from-phone`, `from-fax`, `from-email` and `from-web` parameters. They show the sender's phone number, fax number, email address and website below the sender's address, each preceded by a label. A string email links to `mailto:`. A string website links to its URL; the protocol may be left out, in which case the link target gains `https://`, and any protocol other than `http://` or `https://` (for example a typo such as `htps://`) stops the build with a clear error. Values that contain only whitespace are rejected as empty.
+- Added the `from-phone-label`, `from-fax-label`, `from-email-label` and `from-web-label` parameters to change those labels. They default to `"Tel:"`, `"Fax:"`, `"Email:"` and `"Web:"` and accept a string, any content (including an image) or a symbol such as a Typst `emoji`. Set a label to `none` to show its value without a label. Labels that contain only whitespace are rejected as empty.
 
 ### Changed
 
-- A `from-web` string, or a `url` footer item, may omit the protocol. The text is shown as typed and the link target gains `https://`. A protocol other than `http://` or `https://` (for example a typo such as `htps://`, or `ftp://`) now stops the build with a clear error instead of producing a dead link.
-- Contact values and labels (`from-phone`, `from-fax`, `from-email`, `from-web` and their `-label` parameters) that contain only whitespace are now rejected as empty, instead of silently rendering nothing.
+- A `url` footer item may now omit the protocol. The text is shown as typed and the link target gains `https://`, where before the link did not work. A protocol other than `http://` or `https://` (for example a typo such as `htps://`, or `ftp://`) now stops the build with a clear error instead of producing a dead link.
 
 ### Documentation
 
