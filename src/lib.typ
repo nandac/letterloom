@@ -29,13 +29,36 @@
 /// - doc (content): The letter body supplied by the show rule.
 ///
 /// Optional letter elements:
-/// - from-email (none, str, or content): Sender's email, shown below the
-///   address. A string renders as a monospace mailto: link.
 /// - from-phone (none, str, or content): Sender's phone number, shown below
-///   the email.
-/// - attn-name / attn-label / attn-position: Attention line configuration.
-/// - cc / cc-label: Carbon copy recipients and label.
-/// - enclosures / enclosures-label: Enclosure list and label.
+///   the address.
+/// - from-phone-label (none, str, content, or symbol): Label shown before
+///   the phone number. Content includes images.
+///   Defaults to "Tel:"; none shows the value without a label.
+/// - from-fax (none, str, or content): Sender's fax number.
+/// - from-fax-label (none, str, content, or symbol): Label shown before
+///   the fax number. Content includes images.
+///   Defaults to "Fax:"; none shows the value without a label.
+/// - from-email (none, str, or content): Sender's email. A string renders as
+///   a mailto: link.
+/// - from-email-label (none, str, content, or symbol): Label shown before
+///   the email. Content includes images.
+///   Defaults to "Email:"; none shows the value without a label.
+/// - from-web (none, str, or content): Sender's website. A string renders as
+///   a link.
+/// - from-web-label (none, str, content, or symbol): Label shown before
+///   the website. Content includes images.
+///   Defaults to "Web:"; none shows the value without a label.
+/// - attn-name (none, str, or content): Name for the attention line.
+/// - attn-label (str or content): Label shown before the attention name.
+///   Defaults to "Attn:".
+/// - attn-position (str): Where the attention line sits relative to the
+///   recipient block. Defaults to "above".
+/// - cc (none, str, content, or array): Carbon copy recipients.
+/// - cc-label (str or content): Label shown before the cc list. Defaults to
+///   "cc:".
+/// - enclosures (none, str, content, or array): Enclosure list.
+/// - enclosures-label (str or content): Label shown before the enclosure list.
+///   Defaults to "encl:".
 /// - letterhead (none or dictionary): Letterhead image and layout options.
 /// - footer (none or array): Custom footer elements.
 ///
@@ -71,8 +94,14 @@
   closing: none,
   signatures: none,
   required-fields: ("from-name", "from-address", "to-name", "to-address", "date", "salutation", "subject", "closing", "signatures"),
-  from-email: none,
   from-phone: none,
+  from-phone-label: "Tel:",
+  from-fax: none,
+  from-fax-label: "Fax:",
+  from-email: none,
+  from-email-label: "Email:",
+  from-web: none,
+  from-web-label: "Web:",
   signature-alignment: left,
   attn-name: none,
   attn-label: "Attn:",
@@ -119,8 +148,14 @@
     closing: closing,
     signatures: signatures,
     required-fields: required-fields,
-    from-email: from-email,
     from-phone: from-phone,
+    from-phone-label: from-phone-label,
+    from-fax: from-fax,
+    from-fax-label: from-fax-label,
+    from-email: from-email,
+    from-email-label: from-email-label,
+    from-web: from-web,
+    from-web-label: from-web-label,
     signature-alignment: signature-alignment,
     attn-name: attn-name,
     attn-label: attn-label,
@@ -163,12 +198,16 @@
   let closing        = opt("closing",      closing)
   let signatures     = opt("signatures",   signatures)
 
-  // Email and phone are extra sender lines below the address, so the header
-  // and the date width matching treat them as part of from-address.
+  // Phone, fax, email and web are extra sender lines below the address, so the
+  // header and the date width matching treat them as part of from-address.
+  // String emails and web addresses render as links in the body font.
+  let contact-line(label, value) = if value == none { none } else if label == none { value } else { [#if type(label) == content and label.func() == image { box(label) } else { label } #value] }
   let from-lines = (
     from-address,
-    if type(from-email) == str { link("mailto:" + from-email, raw(from-email)) } else { from-email },
-    from-phone,
+    contact-line(from-phone-label, from-phone),
+    contact-line(from-fax-label, from-fax),
+    contact-line(from-email-label, if type(from-email) == str { link("mailto:" + from-email, from-email) } else { from-email }),
+    contact-line(from-web-label, if type(from-web) == str { link(normalize-url(from-web), from-web) } else { from-web }),
   ).filter(x => x != none)
   let from-address = if from-lines.len() > 0 { from-lines.join(linebreak()) } else { none }
 

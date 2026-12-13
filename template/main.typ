@@ -1,4 +1,4 @@
-#import "@preview/letterloom:3.0.2": *
+#import "@preview/letterloom:3.1.0": *
 
 #show: letterloom.with(
   // Sender's contact information (name and address)
@@ -6,6 +6,18 @@
   from-address: [
     Sender's Address
   ],
+
+  // Sender's contact details, shown below the address (optional)
+  // from-phone: "+00 000 000 0000",
+  // from-fax: "+00 000 000 0001",
+  // from-email: "sender@example.com",
+  // from-web: "www.example.com",
+
+  // Labels for the contact details (optional; set to none to hide a label)
+  // from-phone-label: "Tel:",
+  // from-fax-label: "Fax:",
+  // from-email-label: "Email:",
+  // from-web-label: "Web:",
 
   // Recipient's contact information (name and address)
   to-name: "Receiver's Name",

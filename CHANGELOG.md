@@ -8,9 +8,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-13
+
 ### Added
 
-- Added the optional `from-email` and `from-phone` parameters. They show the sender's email and phone number below the sender's address. A string email is shown in monospace and links to `mailto:`.
+- Added the optional `from-phone`, `from-fax`, `from-email` and `from-web` parameters. They show the sender's phone number, fax number, email address and website below the sender's address, each preceded by a label. A string email links to `mailto:` and a string website links to its URL.
+- Added the `from-phone-label`, `from-fax-label`, `from-email-label` and `from-web-label` parameters to change those labels. They default to `"Tel:"`, `"Fax:"`, `"Email:"` and `"Web:"` and accept a string, any content (including an image) or a symbol such as a Typst `emoji`. Set a label to `none` to show its value without a label.
+
+### Changed
+
+- A `from-web` string, or a `url` footer item, may omit the protocol. The text is shown as typed and the link target gains `https://`. A protocol other than `http://` or `https://` (for example a typo such as `htps://`, or `ftp://`) now stops the build with a clear error instead of producing a dead link.
+- Contact values and labels (`from-phone`, `from-fax`, `from-email`, `from-web` and their `-label` parameters) that contain only whitespace are now rejected as empty, instead of silently rendering nothing.
+
+### Documentation
+
+- Documented that a contact label can be an image, a symbol, an emoji or an icon, and that the font providing any emoji or icon glyphs must be supported and installed on the machine that compiles the letter.
 
 ## [3.0.2] - 2026-09-07
 
@@ -299,7 +311,8 @@ to the corresponding tag on GitHub, or the diff
 in comparison to the previous release
 -->
 
-[Unreleased]: https://github.com/nandac/letterloom/compare/v3.0.2...HEAD
+[Unreleased]: https://github.com/nandac/letterloom/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/nandac/letterloom/compare/v3.0.2...v3.1.0
 [3.0.2]: https://github.com/nandac/letterloom/compare/v3.0.1...v3.0.2
 [3.0.1]: https://github.com/nandac/letterloom/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/nandac/letterloom/compare/v2.1.0...v3.0.0

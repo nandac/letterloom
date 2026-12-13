@@ -1,4 +1,4 @@
-#import "@preview/letterloom:3.0.2": *
+#import "@preview/letterloom:3.1.0": *
 
 #set page(height: auto, margin: 5mm)
 
@@ -37,6 +37,12 @@
 
   // Closing phrase
   closing: "Sincerely yours,",
+
+  // Letterhead image placed above the sender's details
+  letterhead: (
+    file: read("images/letterhead.png", encoding: none),
+    image-inset: (bottom: 2mm, rest: 5mm),
+  ),
 
   // List of signatures with their name, optional signature image, title and affiliation
   signatures: (

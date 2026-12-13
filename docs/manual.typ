@@ -1,4 +1,4 @@
-#import "@preview/letterloom:3.0.2": *
+#import "@preview/letterloom:3.1.0": *
 #import "highlight-type.typ": highlight-type
 
 // Global Styles
@@ -85,7 +85,7 @@
   },
 )
 
-= `letterloom v3.0.2`
+= `letterloom v3.1.0`
 
 Meet `letterloom`, a highly customizable and user-friendly template designed to streamline the creation of professional correspondence. Whether you are drafting a formal business proposal or a personal note, `letterloom` ensures your letters are consistently polished, elegant, and tailored to your exact preferences.
 
@@ -120,10 +120,10 @@ Every parameter is documented below, detailing its accepted data type, default v
 To initialize a new `letterloom` project locally, run the following command in your terminal:
 
 ```bash
-typst init @preview/letterloom:3.0.2
+typst init @preview/letterloom:3.1.0
 ```
 
-Alternatively, you can create a new project directly in the #link("https://typst.app/app?template=letterloom&version=3.0.2")[Typst Web App].
+Alternatively, you can create a new project directly in the #link("https://typst.app/app?template=letterloom&version=3.1.0")[Typst Web App].
 
 For a complete, full-featured demonstration, please refer to the #link(label("comprehensive-example"))[Comprehensive Example] section.
 
@@ -425,33 +425,166 @@ For full details and examples, see the #link(label("signature-handling"))[Signat
 
 === Optional Parameters
 
-The following parameters allow you to further customize your letter by adding features such as sender contact details, a letterhead, an attention line, CC recipients, enclosures, or a footer.
-
-#v(5pt)
-
-*`from-email`* #h(15pt) #highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)
-
-The sender's email address, shown below the sender's address. A string is shown in monospace and links to `mailto:`. A content block is shown as given.
-
-#text(size: 10pt)[*Example:*]
-```typ
-from-email: "estate@dimbleby.org"
-```
-
-#_preview(align(right, link("mailto:estate@dimbleby.org", raw("estate@dimbleby.org"))))
+The following parameters allow you to further customize your letter by adding features such as additional sender contact details, a letterhead, an attention line, CC recipients, enclosures, and a footer.
 
 #v(5pt)
 
 *`from-phone`* #h(15pt) #highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)
 
-The sender's phone number, shown below the sender's email address.
+The sender's phone number shown below the sender's address.
 
 #text(size: 10pt)[*Example:*]
 ```typ
 from-phone: "+44 117 496 0000"
 ```
 
+#_preview(align(right, [Tel: +44 117 496 0000]))
+
+#v(5pt)
+
+*`from-phone-label`* #h(15pt) #highlight-type.none-type #h(5pt) or #h(5pt) #highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)
+
+The label printed before the sender's phone number.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-phone-label: "Tel:"
+```
+
+#_preview(align(right, "Tel: "))
+
+Set a label to `none` to show the value without one. This works separately for each of `from-phone-label`, `from-fax-label`, `from-email-label` and `from-web-label`. An empty string or empty content block will be rejected.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-phone: "+44 117 496 0000"
+from-phone-label: none
+```
+
 #_preview(align(right, [+44 117 496 0000]))
+
+Emojis are also supported in `from-phone-label`, and in every other contact label. Pass a Typst `emoji` symbol directly, without quotes. Symbols from Typst's `sym` module, and icons from packages such as `fontawesome`, work the same way, as long as the font that provides them is available.
+
+A label can also be an image, or any other content. Size an image relative to the text, for example with `height: 1em`, so it lines up with the value.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-phone-label: image("images/phone.png", height: 1em)
+```
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-phone-label: emoji.phone.receiver
+```
+
+#_preview(align(right, emoji.phone.receiver))
+
+*Note:* Libertinus Serif, the default `main-font`, has no emoji or icon glyphs. Check that the font which provides the symbols you use is supported, and make sure it is installed on the machine that compiles the letter, or pass its location with `--font-path`. For emojis, Typst falls back to an installed emoji font such as Apple Color Emoji on macOS or Noto Color Emoji on Linux. If no suitable font is available, the glyph appears as an empty box. The Typst web app already includes an emoji font.
+
+#v(5pt)
+
+*`from-fax`* #h(15pt) #highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)
+
+The sender's fax number shown below the sender's phone number if given.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-fax: "+44 117 496 0001"
+```
+
+#_preview(align(right, "Fax: +44 117 496 0001"))
+
+#v(5pt)
+
+*`from-fax-label`* #h(15pt) #highlight-type.none-type #h(5pt) or #h(5pt) #highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)
+
+The label printed before the sender's fax number.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-fax-label: "Fax:"
+```
+
+#_preview(align(right, "Fax: "))
+
+Again, emojis, symbols, images and other content are supported in `from-fax-label`.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-fax-label: emoji.fax
+```
+
+#_preview(align(right, emoji.fax ))
+
+#v(5pt)
+
+*`from-email`* #h(15pt) #highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)
+
+The sender's email address, shown below the sender's address or phone number or fax number if given.
+
+A string becomes a clickable `mailto:` link. Pass content to supply your own link.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-email: "estate@dimbleby.org"
+```
+
+#_preview(align(right, "Email: " + link("mailto:estate@dimbleby.org", "estate@dimbleby.org")))
+
+#v(5pt)
+
+*`from-email-label`* #h(15pt) #highlight-type.none-type #h(5pt) or #h(5pt) #highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)
+
+The label printed before the sender's email address.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-email-label: "Email:"
+```
+
+#_preview(align(right, "Email: "))
+
+Again, emojis, symbols, images and other content are supported in `from-email-label`.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-email-label: emoji.mail
+```
+
+#_preview(align(right, emoji.mail ))
+
+*`from-web`* #h(15pt) #highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)
+
+The sender's website URL, shown below the sender's email address if given.
+
+The text is shown as typed and becomes a clickable link. If you leave out the protocol, `https://` is added to the link. Protocols other than `http://` and `https://` are rejected.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-web: "dimbleby.org"
+```
+
+#_preview(align(right, "Web: " + link("https://dimbleby.org", "dimbleby.org")))
+
+*`from-web-label`* #h(15pt) #highlight-type.none-type #h(5pt) or #h(5pt) #highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)
+
+The label printed before the sender's website URL.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-web-label: "Web:"
+```
+
+#_preview(align(right, "Web: "))
+
+Again, emojis, symbols, images and other content are supported in `from-web-label`.
+
+#text(size: 10pt)[*Example:*]
+```typ
+from-web-label: emoji.globe.meridian
+```
+
+#_preview(align(right, emoji.globe.meridian ))
 
 #v(5pt)
 
@@ -857,7 +990,7 @@ An array of footer elements — URLs, email addresses, or plain text.
   [`footer-text`], [#highlight-type.str #h(5pt) or #h(5pt) #highlight-type.content #h(5pt)], [The footer text.],
   [`footer-type`],
   [#highlight-type.str #h(5pt) _optional_],
-  [The type of footer element: `"url"`, `"email"` or `"string"`. When set to `"url"` or `"email"`, the text is rendered as a clickable hyperlink. When omitted or set to `"string"`, the text is rendered as plain text.],
+  [The type of footer element: `"url"`, `"email"` or `"string"`. A `"url"` becomes a clickable link, with `https://` added to the link if you leave the protocol out. An `"email"` becomes a clickable `mailto:` link. When omitted or set to `"string"`, the text is plain.],
 )
 
 #text(size: 10pt)[*Default:* #h(5pt) #highlight-type.none-type]
@@ -876,7 +1009,7 @@ footer: (
   ),
   (
     // Displayed as a web link
-    footer-text: "https://dimbleby.org",
+    footer-text: "dimbleby.org",
     footer-type: "url",
   )
 )
@@ -888,7 +1021,7 @@ footer: (
       footer: (
         (footer-text: "+44-117-555-5555"),
         (footer-text: "dimblebyfamily@dimbleby.org", footer-type: "email"),
-        (footer-text: "https://dimbleby.org", footer-type: "url"),
+        (footer-text: "dimbleby.org", footer-type: "url"),
       ),
     )
   ]
@@ -1107,7 +1240,7 @@ number-pages: true // Page numbers from the second page onwards
       footer: (
         (footer-text: "+44-117-555-5555"),
         (footer-text: "dimblebyfamily@dimbleby.org"),
-        (footer-text: "https://dimbleby.org"),
+        (footer-text: "dimbleby.org"),
       ),
     )]
     #text(size: 9pt, font: "DejaVu Sans Mono")[2]
@@ -1800,13 +1933,10 @@ A fully working demonstration of enclosures can be found in the #link(label("com
 
 == Comprehensive Example <comprehensive-example>
 
-The example below demonstrates the core capabilities of the `letterloom` template in action.
-
-*Note:* This is not intended as a ready-to-use template for everyday correspondence. Instead, it serves as a technical showcase, illustrating how various parameters interact to produce a complex, richly formatted letter.
-
+The example below uses most of the available parameters together to show how they interact.
 
 ```typ
-#import "@preview/letterloom:3.0.2": *
+#import "@preview/letterloom:3.1.0": *
 
 #show: letterloom.with(
   // Sender's contact information (name and address)
@@ -1818,138 +1948,8 @@ The example below demonstrates the core capabilities of the `letterloom` templat
     Bristol BS16 1GU
   ],
 
-  // Recipient's contact information (name and address)
-  to-name: "Evergreen Tree Surgeons",
-  to-address: [
-    Midtown Lane \
-    Cheswick Village \
-    Stoke Gifford \
-    Bristol BS16 1GU
-  ],
-
-  // Attention line for specific recipient (optional)
-  attn-name: "Mr Basil Hawthorne",
-
-  // Letter date (automatically set to today's date)
-  date: datetime.today().display("[day padding:zero] [month repr:long] [year repr:full]"),
-
-  // Opening greeting
-  salutation: "Dear Mr Hawthorne,",
-
-  // Letter subject line
-  subject: text(weight: "bold")[#smallcaps("Pruning of Heritage Oak Trees in the Dimbleby Estate")],
-
-  // Closing phrase
-  closing: "Sincerely yours,",
-
-  // List of signatures with their name, optional signature image and affiliation
-  signatures: (
-    (
-      name: "Lord Albus Dimbleby",
-      signature: image("images/albus-sig.png", width: 50mm),
-    ),
-    (
-      name: "Lady Abigail Dimbleby",
-      signature: image("images/abigail-sig.png", width: 50mm),
-    ),
-    (
-      name: "Sir Austin Dimbleby",
-      signature: image("images/austin-sig.png", width: 50mm),
-    ),
-  ),
-
-  // Letterhead (optional)
-  letterhead: (
-    file: read("images/letterhead.png", encoding: none),
-    image-inset: (bottom: 2mm, rest: 5mm),
-  ),
-
-  // List of cc recipients (optional)
-  cc: "Mr Jethro Tull",
-
-  // List of enclosures (optional)
-  enclosures: (
-    (
-      description: "Photograph of storm damaged Oak trees.",
-      file: read("enclosures/storm-damaged-oak-tree.jpg", encoding: none),
-      page-inset: 20mm,
-    ),
-    (
-      description: "Provenance of the Oak trees on the Dimbleby Estate.",
-      file: read("enclosures/oak-tree-provenance.pdf", encoding: none),
-      pages: 3,
-    ),
-  ),
-
-  // Custom footer information (optional)
-  footer: (
-    (
-      footer-text: "+44-117-555-5555",
-    ),
-    (
-      footer-text: "dimblebyfamily@dimbleby.org",
-      footer-type: "email",
-    ),
-    (
-      footer-text: "https://dimbleby.org",
-      footer-type: "url",
-    ),
-  ),
-
-  // Paper size (default: "a4")
-  paper-size: "a4",
-
-  // Page margins (default: auto)
-  margins: (top: 20mm, left: 20mm, bottom: 20mm, right: 20mm),
-
-  // Enable page numbering (default: false)
-  number-pages: false,
-
-  // Main font (default: "Libertinus Serif")
-  main-font: "Libertinus Serif",
-
-  // Main font size (default: 11pt)
-  main-font-size: 11pt,
-
-  // Footnote font (default: "Libertinus Serif")
-  footnote-font: "Libertinus Serif",
-
-  // Footnote font size (default: 7pt)
-  footnote-font-size: 7pt,
-
-  // Footer font (default: "DejaVu Sans Mono")
-  footer-font: "DejaVu Sans Mono",
-
-  // Footer font size (default: 9pt)
-  footer-font-size: 9pt,
-
-  // Footnote alignment (default: left)
-  footnote-alignment: right,
-
-  // Link color (default: blue)
-  link-color: maroon,
-)
-
-We are writing to request you to visit The Dimbleby Estate in Cheswick Village to assess a stand of lordly Heritage Oak Trees that have stood the test of time, but whose strength might have been compromised by the wild squall that ripped through the region last week. We are keen to avoid any danger to passers by from weakened roots, branches, and sundry debris.
-
-Your specific task would be to render the grove safe to human traffic while at the same time minimizing the residual damage to the trees. You would, of course, also undertake to clear the area thereafter.
-
-Since this estate is jointly owned by the Dimbleby family, the signatures of all three of us appear in this letter to avoid any legal wrangles in the future.
-
-Kindly contact our Head Groundsman, Mr Jethro Tull, on 0117-12345678, to fix an appointment to view the trees and give a quotation for the contemplated work.
-
-Thank you kindly.
-```
-
-#show: letterloom.with(
-  // Sender's contact information (name and address)
-  from-name: "The Dimbleby Family",
-  from-address: [
-    The Dimbleby Estate \
-    Cheswick Village \
-    Middle Upton \
-    Bristol BS16 1GU
-  ],
+  // Sender's contact details, shown below the address (optional)
+  from-phone: "+44-117-555-5555",
 
   // Recipient's contact information (name and address)
   to-name: "Evergreen Tree Surgeons",
@@ -2017,14 +2017,144 @@ Thank you kindly.
   // Custom footer information (optional)
   footer: (
     (
-      footer-text: "+44-117-555-5555",
+      footer-text: "dimblebyfamily@dimbleby.org",
+      footer-type: "email",
     ),
+    (
+      footer-text: "dimbleby.org",
+      footer-type: "url",
+    ),
+  ),
+
+  // Paper size (default: "a4")
+  paper-size: "a4",
+
+  // Page margins (default: auto)
+  margins: (top: 20mm, left: 20mm, bottom: 20mm, right: 20mm),
+
+  // Enable page numbering (default: false)
+  number-pages: false,
+
+  // Main font (default: "Libertinus Serif")
+  main-font: "Libertinus Serif",
+
+  // Main font size (default: 11pt)
+  main-font-size: 11pt,
+
+  // Footnote font (default: "Libertinus Serif")
+  footnote-font: "Libertinus Serif",
+
+  // Footnote font size (default: 7pt)
+  footnote-font-size: 7pt,
+
+  // Footer font (default: "DejaVu Sans Mono")
+  footer-font: "DejaVu Sans Mono",
+
+  // Footer font size (default: 9pt)
+  footer-font-size: 9pt,
+
+  // Footnote alignment (default: left)
+  footnote-alignment: right,
+
+  // Link color (default: blue)
+  link-color: maroon,
+)
+
+We are writing to request you to visit The Dimbleby Estate in Cheswick Village to assess a stand of lordly Heritage Oak Trees that have stood the test of time, but whose strength might have been compromised by the wild squall that ripped through the region last week. We are keen to avoid any danger to passers by from weakened roots, branches, and sundry debris.
+
+Your specific task would be to render the grove safe to human traffic while at the same time minimizing the residual damage to the trees. You would, of course, also undertake to clear the area thereafter.
+
+Since this estate is jointly owned by the Dimbleby family, the signatures of all three of us appear in this letter to avoid any legal wrangles in the future.
+
+Kindly contact our Head Groundsman, Mr Jethro Tull, on 0117-12345678, to fix an appointment to view the trees and give a quotation for the contemplated work.
+
+Thank you kindly.
+```
+
+#show: letterloom.with(
+  // Sender's contact information (name and address)
+  from-name: "The Dimbleby Family",
+  from-address: [
+    The Dimbleby Estate \
+    Cheswick Village \
+    Middle Upton \
+    Bristol BS16 1GU
+  ],
+
+  // Sender's contact details, shown below the address (optional)
+  from-phone: "+44-117-555-5555",
+
+  // Recipient's contact information (name and address)
+  to-name: "Evergreen Tree Surgeons",
+  to-address: [
+    Midtown Lane \
+    Cheswick Village \
+    Stoke Gifford \
+    Bristol BS16 1GU
+  ],
+
+  // Attention line for specific recipient (optional)
+  attn-name: "Mr Basil Hawthorne",
+
+  // Letter date (automatically set to today's date)
+  date: datetime.today().display("[day padding:zero] [month repr:long] [year repr:full]"),
+
+  // Opening greeting
+  salutation: "Dear Mr Hawthorne,",
+
+  // Letter subject line
+  subject: text(weight: "bold")[#smallcaps("Pruning of Heritage Oak Trees in the Dimbleby Estate")],
+
+  // Closing phrase
+  closing: "Sincerely yours,",
+
+  // List of signatures with their name, optional signature image and affiliation
+  signatures: (
+    (
+      name: "Lord Albus Dimbleby",
+      signature: image("images/albus-sig.png", width: 50mm),
+    ),
+    (
+      name: "Lady Abigail Dimbleby",
+      signature: image("images/abigail-sig.png", width: 50mm),
+    ),
+    (
+      name: "Sir Austin Dimbleby",
+      signature: image("images/austin-sig.png", width: 50mm),
+    ),
+  ),
+
+  // Letterhead (optional)
+  letterhead: (
+    file: read("images/letterhead.png", encoding: none),
+    image-inset: (bottom: 2mm, rest: 5mm),
+  ),
+
+  // List of cc recipients (optional)
+  cc: "Mr Jethro Tull",
+
+  // List of enclosures (optional)
+  enclosures: (
+    (
+      description: "Photograph of storm damaged Oak trees.",
+      file: read("enclosures/storm-damaged-oak-tree.jpg", encoding: none),
+      page-inset: 20mm,
+    ),
+    (
+      description: "Heritage Oak Provenance Statement.",
+      file: read("enclosures/heritage-oak-provenance-statement.pdf", encoding: none),
+      pages: 3,
+    ),
+  ),
+
+  // Custom footer information (optional)
+  footer: (
     (
       footer-text: "dimblebyfamily@dimbleby.org",
       footer-type: "email",
     ),
     (
-      footer-text: "https://dimbleby.org",
+      footer-text: "dimbleby.org",
       footer-type: "url",
     ),
   ),

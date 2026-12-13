@@ -3,7 +3,8 @@
 /// Synopsis:
 /// Test case that validates the letterloom function properly handles invalid
 /// sender contact parameters by testing type validation and content validation
-/// for the `from-name`, `from-address`, `from-email` and `from-phone` fields.
+/// for the `from-name`, `from-address`, `from-phone`, `from-fax`, `from-email` and
+/// `from-web` fields, and their labels.
 ///
 /// Purpose:
 /// Ensures that the validation system correctly identifies and reports errors
@@ -25,6 +26,21 @@
 /// - from-email field has invalid type (number instead of string/content)
 /// - from-phone field is empty content block
 /// - from-phone field has invalid type (number instead of string/content)
+/// - from-fax field is empty content block
+/// - from-fax field has invalid type (number instead of string/content)
+/// - from-web field is empty string
+/// - from-web field has invalid type (number instead of string/content)
+/// - from-phone-label, from-fax-label, from-email-label and from-web-label
+///   fields are empty strings
+/// - from-phone-label, from-fax-label, from-email-label and from-web-label
+///   fields have invalid type (number instead of string/content)
+/// - from-phone, from-fax, from-email and from-web fields are whitespace-only
+///   strings
+/// - from-phone-label, from-fax-label, from-email-label and from-web-label
+///   fields are whitespace-only strings
+/// - from-phone, from-fax, from-email and from-web fields are symbols (symbols
+///   are accepted for labels only)
+/// - from-web field has an unrecognised protocol (htps://, ftp://)
 ///
 /// Expected Behavior:
 /// The function should panic with clear, descriptive error messages indicating
@@ -41,6 +57,15 @@
 /// - "from-email must be a string or content block." - when from-email field has wrong type
 /// - "from-phone is empty." - when from-phone field is empty content block
 /// - "from-phone must be a string or content block." - when from-phone field has wrong type
+/// - "from-fax is empty." and "from-web is empty." - when the field is empty
+/// - "from-fax must be a string or content block." and "from-web must be a
+///   string or content block." - when the field has wrong type
+/// - "from-web '<url>' has an unrecognised protocol. Use http://, https://, or
+///   leave the protocol out." - when from-web has any protocol other than
+///   http or https
+/// - "<label> is empty." and "<label> must be a string or content block." -
+///   for each of from-phone-label, from-fax-label, from-email-label and
+///   from-web-label
 ///
 /// Validation:
 /// Ensures that the contact validation system properly enforces the requirement
@@ -452,4 +477,446 @@
     signatures: ((name: "Lord Albus Dimbleby"),),
   )),
   "panicked with: \"from-phone must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-fax: [],
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-fax is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-fax: 1,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-fax must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-web: "",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-web is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-web: 1,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-web must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-phone-label: "",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-phone-label is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-phone-label: 1,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-phone-label must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-fax-label: "",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-fax-label is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-fax-label: 1,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-fax-label must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-email-label: "",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-email-label is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-email-label: 1,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-email-label must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-web-label: "",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-web-label is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-web-label: 1,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-web-label must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-phone: "   ",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-phone is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-phone-label: "   ",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-phone-label is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-phone: sym.star.filled,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-phone must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-fax: "   ",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-fax is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-fax-label: "   ",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-fax-label is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-fax: sym.star.filled,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-fax must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-email: "   ",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-email is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-email-label: "   ",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-email-label is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-email: sym.star.filled,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-email must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-web: "   ",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-web is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-web-label: "   ",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-web-label is empty.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-web: sym.star.filled,
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-web must be a string or content block.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-web: "htps://dimbleby.org",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-web 'htps://dimbleby.org' has an unrecognised protocol. Use http://, https://, or leave the protocol out.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    from-web: "ftp://dimbleby.org",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+  )),
+  "panicked with: \"from-web 'ftp://dimbleby.org' has an unrecognised protocol. Use http://, https://, or leave the protocol out.\"",
 )

@@ -15,6 +15,9 @@
 /// - footer dictionary missing required footer-text field
 /// - footer-text field has invalid type (number instead of string/content)
 /// - footer-type field has invalid value (not url, email, or string)
+/// - url footer item has an unrecognised protocol (htps://, ftp://)
+/// - footer-text with an unrecognised protocol is accepted when footer-type is
+///   not url
 ///
 /// Expected Behavior:
 /// The function should panic with clear error messages indicating the specific
@@ -25,6 +28,9 @@
 /// - "footer-text is missing." - when footer-text field is missing
 /// - "footer-text '4' must be a string or content block." - when footer-text has wrong type
 /// - "footer-type 'invalid footer type' must be one of url, email or string." - when footer-type has invalid value
+/// - "footer-text '<url>' has an unrecognised protocol. Use http://, https://, or
+///   leave the protocol out." - when a url footer item has any protocol other
+///   than http or https
 ///
 /// Validation:
 /// Ensures that the footer validation system properly enforces the requirement
@@ -197,4 +203,56 @@
     ),
   )),
   "panicked with: \"footer-type 'invalid footer type' must be one of url, email or string.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+    footer: ((footer-text: "htps://dimbleby.org", footer-type: "url"),),
+  )),
+  "panicked with: \"footer-text 'htps://dimbleby.org' has an unrecognised protocol. Use http://, https://, or leave the protocol out.\"",
+)
+
+#assert.eq(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+    footer: ((footer-text: "ftp://dimbleby.org", footer-type: "url"),),
+  )),
+  "panicked with: \"footer-text 'ftp://dimbleby.org' has an unrecognised protocol. Use http://, https://, or leave the protocol out.\"",
+)
+
+// A plain string footer is only text, so its content is not checked as a URL.
+#assert.ne(
+  catch(() => letterloom(
+    none,
+    from-name: "The Dimbleby Family",
+    from-address: "The Dimbleby Estate",
+    to-name: "Evergreen Tree Surgeons",
+    to-address: "Midtown Lane",
+    date: "01 January 1970",
+    salutation: "Dear Mr Hawthorne",
+    subject: "Pruning of Heritage Oak Trees",
+    closing: "Sincerely yours,",
+    signatures: ((name: "Lord Albus Dimbleby"),),
+    footer: ((footer-text: "ftp://dimbleby.org", footer-type: "string"),),
+  )),
+  "panicked with: \"footer-text 'ftp://dimbleby.org' has an unrecognised protocol. Use http://, https://, or leave the protocol out.\"",
 )

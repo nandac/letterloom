@@ -938,6 +938,19 @@
 // FOOTER AND PAGE NUMBERING
 // =============================================================================
 
+/// Returns the link target for a website address typed by a user.
+///
+/// People usually leave the protocol out, so https:// is added when the
+/// address does not start with http:// or https:// (compared without regard to
+/// case). The text shown on the page is left to the caller, so it still reads
+/// as the user typed it. validate-url rejects any other protocol beforehand.
+///
+/// - url (str): The website address.
+#let normalize-url(url) = {
+  let lowered = lower(url)
+  if lowered.starts-with("http://") or lowered.starts-with("https://") { url } else { "https://" + url }
+}
+
 /// Constructs the custom footer grid with styled hyperlinks.
 ///
 /// Footer items are laid out in a single-row grid with equal-width columns and
@@ -975,9 +988,9 @@
         let footer-text = footer-item.at("footer-text")
 
         if footer-type == "url" {
-          // link() with a single string argument uses the string as both the
-          // href and the visible display text, which is correct for URLs.
-          text(link(footer-text), font: footer-font, size: footer-font-size, fill: link-color)
+          // The text is shown as typed; the link target gains https:// when
+          // the protocol was left out.
+          text(link(normalize-url(footer-text), footer-text), font: footer-font, size: footer-font-size, fill: link-color)
         } else if footer-type == "email" {
           // Prepend mailto: so the OS routes a click to the default mail client
           text(link("mailto:" + footer-text), font: footer-font, size: footer-font-size, fill: link-color)

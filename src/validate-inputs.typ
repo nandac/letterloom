@@ -64,7 +64,10 @@
 /// - string-data (any): The value to check.
 /// - field-name (str): Parameter name shown in panic messages.
 /// - required (bool): Whether the field must be present (true) or may be none (false).
-#let validate-string(string-data: none, field-name: none, required: true) = {
+/// - allow-symbol (bool): Whether a symbol (e.g. emoji.phone.receiver) is accepted
+///   in addition to str and content. Only contact labels use this.
+/// - reject-blank (bool): Whether a string of only whitespace is treated as empty.
+#let validate-string(string-data: none, field-name: none, required: true, allow-symbol: false, reject-blank: false) = {
   // Optional field absent: nothing to validate
   if not required and string-data == none { return }
 
@@ -73,14 +76,39 @@
     panic(str(field-name) + " is missing.")
   }
 
-  // Wrong type: neither str nor content
-  if type(string-data) not in (str, content) {
+  // Wrong type: neither str nor content (nor symbol, where allowed)
+  let allowed-types = if allow-symbol { (str, content, symbol) } else { (str, content) }
+  if type(string-data) not in allowed-types {
     panic(str(field-name) + " must be a string or content block.")
   }
 
   // Correct type but empty value
   if string-data in ("", []) {
     panic(str(field-name) + " is empty.")
+  }
+
+  // Whitespace-only string, which renders as nothing
+  if reject-blank and type(string-data) == str and string-data.trim() == "" {
+    panic(str(field-name) + " is empty.")
+  }
+}
+
+/// Validates the protocol of a website address supplied as a string.
+///
+/// A missing protocol is fine: construct-outputs adds https:// when the link is
+/// built. A protocol other than http or https is almost always a typo
+/// (htps://, htttps://) or an unsupported scheme (ftp://), and would otherwise
+/// produce a dead link such as https://htps://example.org, so it is rejected.
+/// Content values are the caller's own links and are not checked.
+///
+/// - url (any): The website address to check.
+/// - field-name (str): Parameter name shown in the panic message.
+#let validate-url(url: none, field-name: none) = {
+  if type(url) == str and url.contains("://") {
+    let scheme = lower(url.split("://").first())
+    if scheme not in ("http", "https") {
+      panic(str(field-name) + " '" + url + "' has an unrecognised protocol. Use http://, https://, or leave the protocol out.")
+    }
   }
 }
 
@@ -387,6 +415,10 @@
         panic("footer-text '" + str(footer-text) + "' must be a string or content block.")
       }
 
+      if footer-elem.at("footer-type", default: "string") == "url" {
+        validate-url(url: footer-text, field-name: "footer-text")
+      }
+
       // footer-type is optional; when absent, construct-custom-footer defaults
       // to "string". When present, it must be one of the three recognised values.
       if "footer-type" in footer-elem {
@@ -585,7 +617,7 @@
 ///      spacing values. These are always required regardless of required-fields
 ///      because they affect the document layout unconditionally.
 ///
-///   4. optional letter elements       — from-email, from-phone, attn, cc,
+///   4. optional letter elements       — from-phone, from-fax, from-email, from-web, attn, cc,
 ///      enclosures, letterhead, footer. Each is guarded by a none check so its validator is only
 ///      invoked when the caller has supplied a value. validate-letterhead is
 ///      the exception: it includes its own internal none guard and is called
@@ -608,8 +640,14 @@
   closing: none,
   signatures: none,
   required-fields: ("from-name", "from-address", "to-name", "to-address", "date", "salutation", "subject", "closing", "signatures"),
-  from-email: none,
   from-phone: none,
+  from-phone-label: "Tel:",
+  from-fax: none,
+  from-fax-label: "Fax:",
+  from-email: none,
+  from-email-label: "Email:",
+  from-web: none,
+  from-web-label: "Web:",
   signature-alignment: left,
   attn-name: none,
   attn-label: "Attn:",
@@ -693,8 +731,15 @@
   // for readability.
   // ===========================================================================
 
-  validate-string(string-data: from-email, field-name: "from-email", required: false)
-  validate-string(string-data: from-phone, field-name: "from-phone", required: false)
+  validate-string(string-data: from-phone, field-name: "from-phone", required: false, reject-blank: true)
+  validate-string(string-data: from-fax, field-name: "from-fax", required: false, reject-blank: true)
+  validate-string(string-data: from-email, field-name: "from-email", required: false, reject-blank: true)
+  validate-string(string-data: from-web, field-name: "from-web", required: false, reject-blank: true)
+  validate-url(url: from-web, field-name: "from-web")
+  validate-string(string-data: from-phone-label, field-name: "from-phone-label", required: false, allow-symbol: true, reject-blank: true)
+  validate-string(string-data: from-fax-label, field-name: "from-fax-label", required: false, allow-symbol: true, reject-blank: true)
+  validate-string(string-data: from-email-label, field-name: "from-email-label", required: false, allow-symbol: true, reject-blank: true)
+  validate-string(string-data: from-web-label, field-name: "from-web-label", required: false, allow-symbol: true, reject-blank: true)
 
   if attn-name != none {
     validate-attn(attn-name: attn-name, attn-label: attn-label, attn-position: attn-position)
