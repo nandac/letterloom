@@ -30,7 +30,7 @@ Typst 0.14.0 or higher is required to use this package.
 
 Here is a simple example showing the essential arguments needed to use the `letterloom` package:
 
-```typ
+```typ no-run
 #import "@preview/letterloom:3.1.0": *
 
 #show: letterloom.with(
