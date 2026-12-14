@@ -68,15 +68,15 @@ Here is a simple example showing the essential arguments needed to use the `lett
   signatures: (
     (
       name: "Lord Albus Dimbleby",
-      signature: image("images/albus-sig.png"),
+      signature: image("images/albus-sig.png", width: 40mm),
     ),
     (
       name: "Lady Abigail Dimbleby",
-      signature: image("images/abigail-sig.png"),
+      signature: image("images/abigail-sig.png", width: 40mm),
     ),
     (
       name: "Sir Austin Dimbleby",
-      signature: image("images/austin-sig.png"),
+      signature: image("images/austin-sig.png", width: 40mm),
     ),
   ),
 )
