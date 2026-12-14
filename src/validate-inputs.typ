@@ -106,7 +106,11 @@
 #let validate-url(url: none, field-name: none) = {
   if type(url) == str and url.contains("://") {
     let scheme = lower(url.split("://").first())
-    if scheme not in ("http", "https") {
+    // Text before "://" that is not a bare scheme (for example a host and path
+    // followed by a redirect such as example.org/?next=https://x.org) is not a
+    // protocol, so it is left alone.
+    let looks-like-scheme = scheme.match(regex("^[a-z][a-z0-9+\\-]*$")) != none
+    if looks-like-scheme and scheme not in ("http", "https") {
       panic(str(field-name) + " '" + url + "' has an unrecognised protocol. Use http://, https://, or leave the protocol out.")
     }
   }

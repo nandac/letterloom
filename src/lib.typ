@@ -198,18 +198,18 @@
   let closing        = opt("closing",      closing)
   let signatures     = opt("signatures",   signatures)
 
-  // Phone, fax, email and web are extra sender lines below the address, so the
-  // header and the date width matching treat them as part of from-address.
-  // String emails and web addresses render as links in the body font.
-  let contact-line(label, value) = if value == none { none } else if label == none { value } else { [#if type(label) == content and label.func() == image { box(label) } else { label } #value] }
-  let from-lines = (
-    from-address,
-    contact-line(from-phone-label, from-phone),
-    contact-line(from-fax-label, from-fax),
-    contact-line(from-email-label, if type(from-email) == str { link("mailto:" + from-email, from-email) } else { from-email }),
-    contact-line(from-web-label, if type(from-web) == str { link(normalize-url(from-web), from-web) } else { from-web }),
-  ).filter(x => x != none)
-  let from-address = if from-lines.len() > 0 { from-lines.join(linebreak()) } else { none }
+  // Phone, fax, email and web are extra sender lines below the address.
+  let from-address = construct-from-address(
+    from-address: from-address,
+    from-phone: from-phone,
+    from-phone-label: from-phone-label,
+    from-fax: from-fax,
+    from-fax-label: from-fax-label,
+    from-email: from-email,
+    from-email-label: from-email-label,
+    from-web: from-web,
+    from-web-label: from-web-label,
+  )
 
   // =========================================================================
   // STEP 3 — BUILD FOOTER CONTENT

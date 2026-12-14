@@ -16,6 +16,8 @@
 /// - Scenario 3: url whose host starts with "http" gets https:// added
 /// - Scenario 4: url with an upper-case protocol is left unchanged
 /// - Scenario 5: email gets mailto: added
+/// - Scenario 6: url without a protocol whose query contains "://" is not
+///   mistaken for an unsupported protocol
 ///
 /// Expected Behavior:
 /// The destinations found in the compiled document match the expected list,
@@ -39,6 +41,7 @@
     (footer-text: "httpbin.org", footer-type: "url"),
     (footer-text: "HTTPS://Upper.dimbleby.org", footer-type: "url"),
     (footer-text: "estate@dimbleby.org", footer-type: "email"),
+    (footer-text: "dimbleby.org/?next=https://x.org", footer-type: "url"),
   ),
 )
 
@@ -53,6 +56,7 @@ Body.
     "https://httpbin.org",
     "HTTPS://Upper.dimbleby.org",
     "mailto:estate@dimbleby.org",
+    "https://dimbleby.org/?next=https://x.org",
   ))
   assert.eq(found.map(l => l.body.text), (
     "www.dimbleby.org",
@@ -61,5 +65,6 @@ Body.
     "httpbin.org",
     "HTTPS://Upper.dimbleby.org",
     "estate@dimbleby.org",
+    "dimbleby.org/?next=https://x.org",
   ))
 }

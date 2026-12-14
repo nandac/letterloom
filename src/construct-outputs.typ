@@ -951,6 +951,57 @@
   if lowered.starts-with("http://") or lowered.starts-with("https://") { url } else { "https://" + url }
 }
 
+/// Combines the sender's address and contact details into one block of lines.
+///
+/// Phone, fax, email and web are extra lines below the address, so the header
+/// and the date width matching treat them as part of from-address. Each value
+/// is preceded by its label. A label may be a string, content (an image is
+/// wrapped in a box so it sits inline), a symbol, or none to show the value
+/// alone. A string email links to mailto: and a string website links to its
+/// URL (see normalize-url); content values are used as given.
+///
+/// - from-address (none, str, or content): Sender's address.
+/// - from-phone (none, str, or content): Sender's phone number.
+/// - from-phone-label (none, str, content, or symbol): Label before the phone.
+/// - from-fax (none, str, or content): Sender's fax number.
+/// - from-fax-label (none, str, content, or symbol): Label before the fax.
+/// - from-email (none, str, or content): Sender's email.
+/// - from-email-label (none, str, content, or symbol): Label before the email.
+/// - from-web (none, str, or content): Sender's website.
+/// - from-web-label (none, str, content, or symbol): Label before the website.
+/// -> none or content
+#let construct-from-address(
+  from-address: none,
+  from-phone: none,
+  from-phone-label: none,
+  from-fax: none,
+  from-fax-label: none,
+  from-email: none,
+  from-email-label: none,
+  from-web: none,
+  from-web-label: none,
+) = {
+  let labelled(label, value) = {
+    if value == none { return none }
+    if label == none { return value }
+    let shown = if type(label) == content and label.func() == image { box(label) } else { label }
+    [#shown #value]
+  }
+
+  let email = if type(from-email) == str { link("mailto:" + from-email, from-email) } else { from-email }
+  let web = if type(from-web) == str { link(normalize-url(from-web), from-web) } else { from-web }
+
+  let lines = (
+    from-address,
+    labelled(from-phone-label, from-phone),
+    labelled(from-fax-label, from-fax),
+    labelled(from-email-label, email),
+    labelled(from-web-label, web),
+  ).filter(x => x != none)
+
+  if lines.len() > 0 { lines.join(linebreak()) } else { none }
+}
+
 /// Constructs the custom footer grid with styled hyperlinks.
 ///
 /// Footer items are laid out in a single-row grid with equal-width columns and
